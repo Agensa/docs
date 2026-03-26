@@ -1,0 +1,128 @@
+---
+title: "Webhooks"
+description: "Get notified when documents are indexed and quotas change"
+---
+
+## Overview
+
+Webhooks let your server receive real-time notifications when events occur in Agensa — such as a document finishing indexing or your quota reaching a threshold.
+
+Configure webhook URLs in your [Agensa Dashboard](https://dashboard.agensa.com) under **Settings → Webhooks**.
+
+## Events
+
+| Event | Fired when |
+|---|---|
+| `document.indexed` | A document successfully completed the indexing pipeline |
+| `document.failed` | Indexing failed after all retries |
+| `quota.warning` | 80% of your monthly quota has been used |
+| `quota.exceeded` | Monthly quota exhausted |
+
+## Payload Format
+
+```json
+{
+  "id": "evt_abc123",
+  "type": "document.indexed",
+  "createdAt": "2026-03-25T10:30:00Z",
+  "data": {
+    "id": "prop-123",
+    "externalId": "prop-123",
+    "status": "indexed",
+    "indexedAt": "2026-03-25T10:30:00Z"
+  }
+}
+```
+
+## Verifying Signatures
+
+Every webhook request includes an `X-Agensa-Signature` header. Always verify the signature to ensure the request came from Agensa.
+
+The SDK provides a helper:
+
+```typescript
+import Agensa from '@agensa/search';
+
+// Express / Hono / any Node.js server
+app.post('/webhooks/agensa', (req, res) => {
+  const isValid = Agensa.webhooks.verify({
+    payload: req.body,
+    signature: req.headers['x-agensa-signature'],
+    secret: process.env.AGENSA_WEBHOOK_SECRET!,
+  });
+
+  if (!isValid) {
+    return res.status(401).send('Invalid signature');
+  }
+
+  // Handle the event
+  const event = req.body;
+  
+  switch (event.type) {
+    case 'document.indexed':
+      console.log(`✅ ${event.data.id} is now searchable`);
+      // Update your database, notify users, etc.
+      break;
+      
+    case 'document.failed':
+      console.log(`❌ ${event.data.id} failed: ${event.data.error}`);
+      // Alert your team, queue for retry, etc.
+      break;
+      
+    case 'quota.warning':
+      console.log('⚠️ 80% of quota used');
+      break;
+      
+    case 'quota.exceeded':
+      console.log('🚫 Quota exceeded');
+      break;
+  }
+
+  res.status(200).send('OK');
+});
+```
+
+## Nuxt.js Example
+
+```typescript
+// server/api/webhooks/agensa.post.ts
+import Agensa from '@agensa/search';
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event);
+  const signature = getHeader(event, 'x-agensa-signature');
+
+  const isValid = Agensa.webhooks.verify({
+    payload: body,
+    signature: signature!,
+    secret: process.env.AGENSA_WEBHOOK_SECRET!,
+  });
+
+  if (!isValid) {
+    throw createError({ statusCode: 401, message: 'Invalid signature' });
+  }
+
+  if (body.type === 'document.indexed') {
+    // Invalidate cache, update UI, etc.
+    console.log(`Property ${body.data.id} is searchable`);
+  }
+
+  return { received: true };
+});
+```
+
+<Warning>
+  Always respond with a `200` status within **5 seconds**. If your handler takes longer, process the event asynchronously and return immediately.
+</Warning>
+
+## Retry Behavior
+
+Agensa retries webhook delivery up to **3 times** with exponential backoff if your endpoint returns a non-2xx status:
+
+| Attempt | Delay |
+|---|---|
+| 1st retry | 30 seconds |
+| 2nd retry | 5 minutes |
+| 3rd retry | 30 minutes |
+
+After 3 failed attempts, the event is marked as failed in your dashboard.

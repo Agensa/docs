@@ -1,0 +1,87 @@
+---
+title: "Errors"
+description: "Error types, codes, and retry behavior"
+---
+
+## Error Handling
+
+All SDK errors extend `AgensaError` with structured details.
+
+```typescript
+import Agensa, { AgensaError } from '@agensa/search';
+
+try {
+  await agensa.search('villa');
+} catch (err) {
+  if (err instanceof AgensaError) {
+    console.log(err.status);      // 429
+    console.log(err.code);        // "rate_limit_exceeded"
+    console.log(err.message);     // "Too many requests"
+    console.log(err.retryAfter);  // 2
+  }
+}
+```
+
+## Error Codes
+
+| Status | Code | Description |
+|---|---|---|
+| `401` | `auth_invalid` | API key is missing or invalid |
+| `401` | `auth_expired` | API key has expired |
+| `403` | `permission_denied` | Key lacks the required permission |
+| `403` | `domain_not_allowed` | Request origin is not in the allowed domains list |
+| `404` | `not_found` | Document or resource not found |
+| `422` | `validation_error` | Invalid request body — check `err.details` for field-level errors |
+| `429` | `rate_limit_exceeded` | Too many requests per minute |
+| `429` | `quota_exceeded` | Monthly search or index quota exhausted |
+| `500` | `internal_error` | Server error — automatically retried |
+
+## Auto-Retry
+
+The SDK automatically retries on:
+
+- **5xx server errors** — up to `maxRetries` attempts with exponential backoff
+- **429 rate limits** — respects the `Retry-After` header before retrying
+
+```typescript
+// Configure retry behavior
+const agensa = new Agensa({
+  apiKey: 'ak_live_xxxx',
+  maxRetries: 3,     // Default: 2
+});
+```
+
+## Validation Errors
+
+`422` errors include field-level details:
+
+```typescript
+try {
+  await agensa.documents.index({ title: 'Missing required fields' });
+} catch (err) {
+  if (err.code === 'validation_error') {
+    console.log(err.details);
+    // [
+    //   { field: "id", message: "Required" },
+    //   { field: "price", message: "Required" },
+    //   { field: "type", message: "Required" },
+    //   { field: "location", message: "Required" },
+    // ]
+  }
+}
+```
+
+## Quota Exceeded
+
+When your monthly quota is exhausted:
+
+```typescript
+try {
+  await agensa.search('villa');
+} catch (err) {
+  if (err.code === 'quota_exceeded') {
+    console.log(err.message);
+    // "Monthly search quota exceeded (10,000/10,000). Upgrade your plan or wait until 2026-04-01."
+  }
+}
+```

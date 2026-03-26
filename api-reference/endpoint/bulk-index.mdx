@@ -1,0 +1,65 @@
+---
+title: "Bulk Index"
+api: "POST /v1/documents/bulk"
+description: "Index up to 100 documents in a single request"
+---
+
+## Request Body
+
+<ParamField body="documents" type="array" required>
+  Array of document objects (same schema as the single index endpoint). Maximum 100 per request.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.agensa.com/v1/documents/bulk \
+  -H "Authorization: Bearer ak_live_xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "documents": [
+      {
+        "id": "prop-001",
+        "title": "Studio Apartment",
+        "price": 85000,
+        "type": "apartment",
+        "location": { "text": "Paphos", "city": "Paphos" }
+      },
+      {
+        "id": "prop-002",
+        "title": "Penthouse Suite",
+        "price": 750000,
+        "type": "penthouse",
+        "location": { "text": "Limassol", "city": "Limassol" }
+      }
+    ]
+  }'
+```
+```typescript SDK
+const result = await agensa.documents.bulkIndex([
+  {
+    id: 'prop-001',
+    title: 'Studio Apartment',
+    price: 85_000,
+    type: 'apartment',
+    location: { text: 'Paphos', city: 'Paphos' },
+  },
+  {
+    id: 'prop-002',
+    title: 'Penthouse Suite',
+    price: 750_000,
+    type: 'penthouse',
+    location: { text: 'Limassol', city: 'Limassol' },
+  },
+]);
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "indexed": 2,
+  "failed": 0,
+  "errors": []
+}
+```
+</ResponseExample>

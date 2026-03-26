@@ -1,0 +1,43 @@
+---
+title: "Get Status"
+api: "GET /v1/documents/:id/status"
+description: "Check the indexing status of a document"
+---
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  The document ID (your external ID).
+</ParamField>
+
+<ResponseField name="status" type="string">
+  Pipeline stage: `queued`, `summarizing`, `enriching`, `embedding`, `indexed`, or `failed`.
+</ResponseField>
+
+<ResponseField name="indexedAt" type="string">
+  ISO timestamp when indexing completed (null if not yet indexed).
+</ResponseField>
+
+<ResponseField name="error" type="string">
+  Error message if status is `failed`.
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl https://api.agensa.com/v1/documents/prop-123/status \
+  -H "Authorization: Bearer ak_live_xxxx"
+```
+```typescript SDK
+const status = await agensa.documents.getStatus('prop-123');
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "status": "indexed",
+  "indexedAt": "2026-03-25T10:30:00Z",
+  "error": null
+}
+```
+</ResponseExample>

@@ -1,0 +1,131 @@
+---
+title: "Embeddable Widget"
+description: "Drop-in search UI for any website — no frontend code required"
+---
+
+## Overview
+
+The Agensa widget is a Web Component that you can embed on any website. It provides a search bar with instant results, customizable via CSS variables.
+
+## Quick Setup
+
+Add one script tag to your website:
+
+```html
+<script
+  src="https://cdn.agensa.com/widget.js"
+  data-api-key="ak_live_xxxx"
+  data-theme="light"
+></script>
+```
+
+That's it — a search bar with results appears on your page.
+
+## Web Component
+
+For more control, use the `<agensa-search>` element directly:
+
+```html
+<agensa-search
+  api-key="ak_live_xxxx"
+  theme="dark"
+  placeholder="Search properties..."
+  locale="en"
+  hits-per-page="12"
+></agensa-search>
+```
+
+### Attributes
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `api-key` | string | — | **Required.** Your API key |
+| `theme` | string | `light` | `light` or `dark` |
+| `placeholder` | string | `Search...` | Input placeholder text |
+| `locale` | string | `en` | Locale for labels |
+| `hits-per-page` | number | `20` | Results per search |
+
+## Theming
+
+Customize the widget's appearance with CSS variables:
+
+```css
+agensa-search {
+  --agensa-primary: #6366f1;
+  --agensa-bg: #0f172a;
+  --agensa-bg-secondary: #1e293b;
+  --agensa-text: #f8fafc;
+  --agensa-text-secondary: #94a3b8;
+  --agensa-border: #334155;
+  --agensa-radius: 12px;
+  --agensa-font: 'Inter', sans-serif;
+  --agensa-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+```
+
+### Available CSS Variables
+
+| Variable | Default (Light) | Description |
+|---|---|---|
+| `--agensa-primary` | `#6366f1` | Primary accent color |
+| `--agensa-bg` | `#ffffff` | Background color |
+| `--agensa-bg-secondary` | `#f8fafc` | Secondary/card background |
+| `--agensa-text` | `#0f172a` | Primary text color |
+| `--agensa-text-secondary` | `#64748b` | Secondary text color |
+| `--agensa-border` | `#e2e8f0` | Border color |
+| `--agensa-radius` | `8px` | Border radius |
+| `--agensa-font` | `system-ui` | Font family |
+| `--agensa-shadow` | `0 1px 3px...` | Card shadow |
+
+## Events
+
+Listen for user interactions:
+
+### `agensa:select`
+
+Fired when a user clicks a result:
+
+```javascript
+document.querySelector('agensa-search')
+  .addEventListener('agensa:select', (e) => {
+    const { id, title, price } = e.detail;
+    window.location.href = `/property/${id}`;
+  });
+```
+
+### `agensa:search`
+
+Fired when a search is executed:
+
+```javascript
+document.querySelector('agensa-search')
+  .addEventListener('agensa:search', (e) => {
+    console.log(`User searched: "${e.detail.query}"`);
+    console.log(`Results: ${e.detail.totalHits}`);
+  });
+```
+
+## Nuxt.js Integration
+
+```vue
+<template>
+  <agensa-search
+    :api-key="config.public.agensaApiKey"
+    theme="dark"
+    placeholder="Search properties..."
+    @agensa:select="onSelect"
+  />
+</template>
+
+<script setup>
+const config = useRuntimeConfig();
+
+function onSelect(e) {
+  navigateTo(`/property/${e.detail.id}`);
+}
+</script>
+```
+
+<Info>
+  The widget uses Shadow DOM for style isolation — it won't conflict with your website's existing CSS.
+</Info>

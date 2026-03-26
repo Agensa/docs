@@ -1,0 +1,153 @@
+---
+title: "Search"
+description: "Natural language property search with filters and sorting"
+---
+
+## `agensa.search(query, options?)`
+
+The primary method of the SDK. Accepts natural language queries and returns semantically ranked property results.
+
+```typescript
+const response = await agensa.search('modern apartment near schools');
+```
+
+## Parameters
+
+<ParamField body="query" type="string" required>
+  Natural language search query. Agensa understands intent — *"cozy family home with garden"* works just as well as *"3-bed house"*.
+</ParamField>
+
+<ParamField body="options" type="SearchOptions">
+  Optional search configuration.
+</ParamField>
+
+### SearchOptions
+
+<ParamField body="filters" type="SearchFilters">
+  Structured filters to combine with the semantic search. Explicit filters override any filters parsed from the natural language query.
+</ParamField>
+
+<ParamField body="sort" type="string" default="relevance">
+  Sort order. One of: `relevance`, `price_asc`, `price_desc`, `newest`.
+</ParamField>
+
+<ParamField body="page" type="number" default="1">
+  Page number for pagination (1-indexed).
+</ParamField>
+
+<ParamField body="hitsPerPage" type="number" default="20">
+  Results per page. Maximum: `50`.
+</ParamField>
+
+<ParamField body="includeNearby" type="boolean" default="false">
+  Include POI (points of interest) data for each result.
+</ParamField>
+
+### SearchFilters
+
+<ParamField body="priceMin" type="number">Minimum price.</ParamField>
+<ParamField body="priceMax" type="number">Maximum price.</ParamField>
+<ParamField body="bedrooms" type="number">Exact bedroom count.</ParamField>
+<ParamField body="bathrooms" type="number">Exact bathroom count.</ParamField>
+<ParamField body="type" type="string">Property type (e.g., `villa`, `apartment`, `penthouse`).</ParamField>
+<ParamField body="city" type="string">City name.</ParamField>
+<ParamField body="area" type="string">Area or neighborhood.</ParamField>
+<ParamField body="features" type="string[]">Required features (e.g., `["pool", "garden"]`).</ParamField>
+<ParamField body="nearAmenities" type="string[]">Required nearby amenities (e.g., `["school", "grocery"]`). Requires POI enrichment.</ParamField>
+<ParamField body="prEligible" type="boolean">Filter for PR-eligible properties.</ParamField>
+<ParamField body="newBuild" type="boolean">Filter for new builds only.</ParamField>
+
+## Response
+
+```typescript
+interface SearchResponse {
+  hits: Hit[];
+  query: string;
+  totalHits: number;
+  page: number;
+  hitsPerPage: number;
+  totalPages: number;
+  processingTimeMs: number;
+  quality: 'excellent' | 'good' | 'fair' | 'poor';
+  suggestions?: string[];
+  appliedFilters: Record<string, any>;
+}
+```
+
+### Hit
+
+```typescript
+interface Hit {
+  id: string;                  // Agensa internal ID
+  externalId: string;          // Your system's ID
+  title: string;
+  description?: string;
+  summary: string;             // AI-generated semantic summary
+  price: number;
+  currency: string;
+  location: {
+    text: string;
+    city?: string;
+    area?: string;
+    coordinates?: { lat: number; lng: number };
+  };
+  bedrooms?: number;
+  bathrooms?: number;
+  size?: number;
+  type: string;
+  features: string[];
+  images: string[];
+  _score: number;              // Relevance score (0–1)
+  nearby?: NearbyPOI;
+  metadata?: Record<string, any>;
+}
+```
+
+## Examples
+
+### Simple Search
+
+```typescript
+const { hits } = await agensa.search('cozy family home with garden');
+```
+
+### With Filters
+
+```typescript
+const { hits } = await agensa.search('quiet neighborhood', {
+  filters: {
+    city: 'Paphos',
+    priceMax: 250_000,
+    bedrooms: 3,
+  },
+});
+```
+
+### Pagination
+
+```typescript
+const page2 = await agensa.search('villa', {
+  page: 2,
+  hitsPerPage: 10,
+});
+```
+
+### Sorted by Price
+
+```typescript
+const { hits } = await agensa.search('apartment in Limassol', {
+  sort: 'price_asc',
+});
+```
+
+### With POI Data
+
+```typescript
+const { hits } = await agensa.search('family apartment', {
+  filters: { nearAmenities: ['school', 'park'] },
+  includeNearby: true,
+});
+
+console.log(hits[0].nearby);
+// { schools: 3, parks: 2, groceries: 5, ... }
+```

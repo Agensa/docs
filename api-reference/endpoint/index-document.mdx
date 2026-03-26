@@ -1,0 +1,87 @@
+---
+title: "Index Document"
+api: "POST /v1/documents"
+description: "Index or upsert a property document"
+---
+
+## Request Body
+
+<ParamField body="id" type="string" required>
+  Your unique identifier. Used for upserts — existing documents with the same ID are updated.
+</ParamField>
+
+<ParamField body="title" type="string" required>Property title.</ParamField>
+<ParamField body="price" type="number" required>Property price.</ParamField>
+<ParamField body="type" type="string" required>Property type (e.g., `villa`, `apartment`).</ParamField>
+
+<ParamField body="location" type="object" required>
+  <Expandable title="properties">
+    <ParamField body="text" type="string" required>Human-readable location.</ParamField>
+    <ParamField body="city" type="string">City name.</ParamField>
+    <ParamField body="area" type="string">Area or neighborhood.</ParamField>
+    <ParamField body="coordinates" type="object">
+      `{ lat: number, lng: number }` — required for POI enrichment.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="description" type="string">Full property description.</ParamField>
+<ParamField body="currency" type="string" default="EUR">Currency code.</ParamField>
+<ParamField body="bedrooms" type="number">Number of bedrooms.</ParamField>
+<ParamField body="bathrooms" type="number">Number of bathrooms.</ParamField>
+<ParamField body="size" type="number">Size in square meters.</ParamField>
+<ParamField body="features" type="string[]">List of features.</ParamField>
+<ParamField body="images" type="string[]">Image URLs.</ParamField>
+<ParamField body="metadata" type="object">Custom key-value data.</ParamField>
+
+## Response
+
+<ResponseField name="taskId" type="string">Indexing task ID.</ResponseField>
+<ResponseField name="status" type="string">Initial status: `queued`.</ResponseField>
+<ResponseField name="estimatedMs" type="number">Estimated indexing time in milliseconds.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.agensa.com/v1/documents \
+  -H "Authorization: Bearer ak_live_xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": "prop-123",
+    "title": "Seafront Villa with Pool",
+    "price": 450000,
+    "type": "villa",
+    "location": {
+      "text": "Limassol Marina",
+      "city": "Limassol",
+      "coordinates": { "lat": 34.67, "lng": 33.04 }
+    },
+    "bedrooms": 3,
+    "features": ["pool", "sea view"]
+  }'
+```
+```typescript SDK
+const task = await agensa.documents.index({
+  id: 'prop-123',
+  title: 'Seafront Villa with Pool',
+  price: 450_000,
+  type: 'villa',
+  location: {
+    text: 'Limassol Marina',
+    city: 'Limassol',
+    coordinates: { lat: 34.67, lng: 33.04 },
+  },
+  bedrooms: 3,
+  features: ['pool', 'sea view'],
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "taskId": "task-uuid-xxx",
+  "status": "queued",
+  "estimatedMs": 5000
+}
+```
+</ResponseExample>

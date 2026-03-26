@@ -1,0 +1,43 @@
+---
+title: "Analytics"
+api: "GET /v1/account/analytics"
+description: "Get search analytics for the current billing period"
+---
+
+<ResponseField name="period" type="string">Billing period (e.g., `2026-03`).</ResponseField>
+<ResponseField name="totalSearches" type="number">Total searches performed.</ResponseField>
+<ResponseField name="avgResponseMs" type="number">Average response time in milliseconds.</ResponseField>
+<ResponseField name="topQueries" type="array">Most popular search queries with counts.</ResponseField>
+<ResponseField name="noResultQueries" type="array">Queries that returned zero results.</ResponseField>
+<ResponseField name="searchesByDay" type="array">Daily search counts.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl https://api.agensa.com/v1/account/analytics \
+  -H "Authorization: Bearer ak_live_xxxx"
+```
+```typescript SDK
+const analytics = await agensa.account.analytics();
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "period": "2026-03",
+  "totalSearches": 4521,
+  "avgResponseMs": 142,
+  "topQueries": [
+    { "query": "villa limassol", "count": 312 },
+    { "query": "apartment paphos", "count": 198 }
+  ],
+  "noResultQueries": [
+    { "query": "castle", "count": 5 }
+  ],
+  "searchesByDay": [
+    { "date": "2026-03-25", "count": 187 },
+    { "date": "2026-03-24", "count": 203 }
+  ]
+}
+```
+</ResponseExample>

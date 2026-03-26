@@ -1,0 +1,45 @@
+---
+title: "Update Document"
+api: "PATCH /v1/documents/:id"
+description: "Partially update a property document"
+---
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  The document ID (your external ID).
+</ParamField>
+
+## Request Body
+
+Send only the fields you want to update. The document will be re-indexed through the full pipeline.
+
+<ParamField body="title" type="string">Updated title.</ParamField>
+<ParamField body="price" type="number">Updated price.</ParamField>
+<ParamField body="type" type="string">Updated property type.</ParamField>
+<ParamField body="bedrooms" type="number">Updated bedroom count.</ParamField>
+<ParamField body="features" type="string[]">Updated features list (replaces existing).</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X PATCH https://api.agensa.com/v1/documents/prop-123 \
+  -H "Authorization: Bearer ak_live_xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{ "price": 420000 }'
+```
+```typescript SDK
+await agensa.documents.update('prop-123', {
+  price: 420_000,
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "taskId": "task-uuid-yyy",
+  "status": "queued",
+  "estimatedMs": 5000
+}
+```
+</ResponseExample>

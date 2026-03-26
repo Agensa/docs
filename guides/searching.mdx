@@ -1,0 +1,112 @@
+---
+title: "Searching"
+description: "Natural language queries, filters, sorting, and scoring"
+---
+
+## How Search Works
+
+Agensa uses **hybrid search** — combining vector similarity (semantic meaning) with structured SQL filters (price, bedrooms, city). This means:
+
+- *"cozy family home"* matches properties with gardens, quiet neighborhoods, and family-friendly summaries
+- *"3-bed villa under 500k"* also applies hard filters: `bedrooms = 3`, `type = villa`, `price ≤ 500000`
+
+The query is automatically parsed for structured intent. Explicit filters you pass always override parsed ones.
+
+## Basic Search
+
+```typescript
+const { hits } = await agensa.search('modern apartment with sea view');
+```
+
+## Adding Filters
+
+Combine natural language with explicit filters:
+
+```typescript
+const { hits } = await agensa.search('quiet neighborhood', {
+  filters: {
+    city: 'Paphos',
+    priceMin: 150_000,
+    priceMax: 300_000,
+    bedrooms: 2,
+    features: ['parking'],
+  },
+});
+```
+
+## Sorting
+
+By default, results are sorted by semantic relevance. You can override:
+
+```typescript
+// Cheapest first
+const { hits } = await agensa.search('villa', { sort: 'price_asc' });
+
+// Most expensive first
+const { hits } = await agensa.search('villa', { sort: 'price_desc' });
+
+// Newest listings first
+const { hits } = await agensa.search('villa', { sort: 'newest' });
+```
+
+<Info>
+  When sorting by price or date, the semantic relevance score (`_score`) is still computed but results are ordered by the chosen sort field.
+</Info>
+
+## Pagination
+
+```typescript
+// First page (default)
+const page1 = await agensa.search('apartment', { page: 1, hitsPerPage: 10 });
+
+// Navigate
+const page2 = await agensa.search('apartment', { page: 2, hitsPerPage: 10 });
+
+// Check total
+console.log(`Page ${page2.page} of ${page2.totalPages} (${page2.totalHits} total)`);
+```
+
+## Understanding Scores
+
+Every hit includes a `_score` between 0 and 1:
+
+| Score Range | Quality | Meaning |
+|---|---|---|
+| 0.85 – 1.0 | Excellent | Strong semantic match |
+| 0.70 – 0.85 | Good | Relevant but not perfect |
+| 0.50 – 0.70 | Fair | Loosely related |
+| < 0.50 | Poor | Weak match |
+
+The overall response includes a `quality` field summarizing the result set:
+
+```typescript
+const { hits, quality } = await agensa.search('castle with moat');
+console.log(quality); // "poor" — probably no castles in your listings
+```
+
+## POI-Aware Search
+
+If your documents were indexed with coordinates, you can search by nearby amenities:
+
+```typescript
+const { hits } = await agensa.search('family apartment', {
+  filters: { nearAmenities: ['school', 'park'] },
+  includeNearby: true,
+});
+
+console.log(hits[0].nearby);
+// { schools: 3, parks: 2, groceries: 5, pharmacies: 2, ... }
+```
+
+## Suggestions
+
+When the response quality is fair or poor, Agensa may return search suggestions:
+
+```typescript
+const { hits, suggestions } = await agensa.search('beachside retreat');
+
+if (suggestions?.length) {
+  console.log('Try:', suggestions);
+  // ["luxury villa sea view", "seafront apartment"]
+}
+```

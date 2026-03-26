@@ -1,0 +1,171 @@
+---
+title: "Documents"
+description: "Index, update, and manage property documents"
+---
+
+Documents represent your property listings in Agensa. When you index a document, it goes through an asynchronous AI pipeline: **Summarization** → **POI Enrichment** → **Vector Embedding**. Once indexed, the document is searchable.
+
+## `agensa.documents.index(document)`
+
+Index a single document. If a document with the same `id` already exists, it is **upserted** (updated and re-indexed).
+
+```typescript
+const task = await agensa.documents.index({
+  id: 'your-id-123',
+  title: 'Luxury 3-Bed Villa',
+  price: 450_000,
+  type: 'villa',
+  location: {
+    text: 'Limassol Marina, Limassol',
+    city: 'Limassol',
+    area: 'Marina',
+    coordinates: { lat: 34.67, lng: 33.04 },
+  },
+  bedrooms: 3,
+  bathrooms: 2,
+  features: ['pool', 'garden', 'sea view'],
+  images: ['https://example.com/photo1.jpg'],
+});
+
+console.log(task.taskId);      // "task-uuid-xxx"
+console.log(task.status);      // "queued"
+console.log(task.estimatedMs); // 5000
+```
+
+### Parameters
+
+<ParamField body="id" type="string" required>
+  Your unique identifier for this property. Used for upserts — if a document with this ID exists, it will be updated.
+</ParamField>
+
+<ParamField body="title" type="string" required>
+  Property title.
+</ParamField>
+
+<ParamField body="price" type="number" required>
+  Property price.
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  Property type (e.g., `villa`, `apartment`, `penthouse`, `townhouse`).
+</ParamField>
+
+<ParamField body="location" type="object" required>
+  Location information. At minimum, provide `text`. Add `coordinates` for POI enrichment.
+  
+  - `text` (string, required) — Human-readable location
+  - `city` (string) — City name
+  - `area` (string) — Area or neighborhood
+  - `coordinates` (object) — `{ lat: number, lng: number }` for POI enrichment
+</ParamField>
+
+<ParamField body="description" type="string">
+  Full property description. Used in AI summarization.
+</ParamField>
+
+<ParamField body="currency" type="string" default="EUR">
+  Currency code.
+</ParamField>
+
+<ParamField body="bedrooms" type="number">Number of bedrooms.</ParamField>
+<ParamField body="bathrooms" type="number">Number of bathrooms.</ParamField>
+<ParamField body="size" type="number">Property size in square meters.</ParamField>
+<ParamField body="features" type="string[]">List of features (e.g., `["pool", "garden"]`).</ParamField>
+<ParamField body="images" type="string[]">Image URLs. Agensa does not host images.</ParamField>
+<ParamField body="prEligible" type="boolean">Permanent residency eligible.</ParamField>
+<ParamField body="newBuild" type="boolean">New build property.</ParamField>
+<ParamField body="deedReady" type="boolean">Title deed ready.</ParamField>
+<ParamField body="metadata" type="Record<string, any>">Any custom fields specific to your system.</ParamField>
+
+---
+
+## `agensa.documents.update(id, fields)`
+
+Partial update. Only send the fields you want to change. Re-triggers the indexing pipeline.
+
+```typescript
+await agensa.documents.update('your-id-123', {
+  price: 420_000,
+  features: ['pool', 'garden', 'sea view', 'gym'],
+});
+```
+
+---
+
+## `agensa.documents.delete(id)`
+
+Remove a document from search. Takes effect immediately.
+
+```typescript
+await agensa.documents.delete('your-id-123');
+```
+
+---
+
+## `agensa.documents.bulkIndex(documents)`
+
+Index up to **100 documents** in a single call. Each document triggers its own indexing pipeline.
+
+```typescript
+const result = await agensa.documents.bulkIndex([
+  {
+    id: 'prop-001',
+    title: 'Studio Apartment',
+    price: 85_000,
+    type: 'apartment',
+    location: { text: 'Paphos', city: 'Paphos' },
+  },
+  {
+    id: 'prop-002',
+    title: 'Penthouse Suite',
+    price: 750_000,
+    type: 'penthouse',
+    location: { text: 'Limassol', city: 'Limassol' },
+  },
+]);
+
+console.log(result.indexed);  // 2
+console.log(result.failed);   // 0
+console.log(result.errors);   // []
+```
+
+### Response
+
+```typescript
+interface BulkIndexResult {
+  indexed: number;
+  failed: number;
+  errors: Array<{
+    id: string;
+    error: string;
+  }>;
+}
+```
+
+---
+
+## `agensa.documents.getStatus(id)`
+
+Check where a document is in the indexing pipeline.
+
+```typescript
+const status = await agensa.documents.getStatus('your-id-123');
+
+console.log(status.status);     // "indexed"
+console.log(status.indexedAt);  // "2026-03-25T10:30:00Z"
+```
+
+### Pipeline Stages
+
+| Status | Description |
+|---|---|
+| `queued` | Waiting in pipeline |
+| `summarizing` | AI summary being generated |
+| `enriching` | POI data from Mapbox |
+| `embedding` | Vector embedding being created |
+| `indexed` | ✅ Searchable |
+| `failed` | ❌ Check `error` field |
+
+<Info>
+  For production, use [webhooks](/guides/webhooks) instead of polling `getStatus`. You'll receive a `document.indexed` event when a document is ready.
+</Info>

@@ -1,0 +1,31 @@
+---
+title: "Delete Document"
+api: "DELETE /v1/documents/:id"
+description: "Remove a document from search"
+---
+
+## Path Parameters
+
+<ParamField path="id" type="string" required>
+  The document ID (your external ID).
+</ParamField>
+
+Deletion is immediate — the document is removed from search results instantly.
+
+<RequestExample>
+```bash cURL
+curl -X DELETE https://api.agensa.com/v1/documents/prop-123 \
+  -H "Authorization: Bearer ak_live_xxxx"
+```
+```typescript SDK
+await agensa.documents.delete('prop-123');
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "deleted": true
+}
+```
+</ResponseExample>

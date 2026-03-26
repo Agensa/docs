@@ -1,0 +1,80 @@
+---
+title: "Account"
+description: "Usage, quotas, and search analytics"
+---
+
+## `agensa.account.usage()`
+
+View your current usage and remaining quota for the billing period.
+
+```typescript
+const usage = await agensa.account.usage();
+
+console.log(usage.plan);                  // "starter"
+console.log(usage.searches.used);         // 4521
+console.log(usage.searches.limit);        // 10000
+console.log(usage.documents.used);        // 892
+console.log(usage.documents.limit);       // 1000
+console.log(usage.billingPeriodEnds);     // "2026-04-01"
+```
+
+### Response
+
+```typescript
+interface AccountUsage {
+  plan: 'free' | 'starter' | 'pro' | 'enterprise';
+  searches: {
+    used: number;
+    limit: number;
+  };
+  documents: {
+    used: number;
+    limit: number;
+  };
+  billingPeriodEnds: string;
+}
+```
+
+---
+
+## `agensa.account.analytics()`
+
+Search analytics for the current billing period.
+
+```typescript
+const analytics = await agensa.account.analytics();
+
+console.log(analytics.period);            // "2026-03"
+console.log(analytics.totalSearches);     // 4521
+console.log(analytics.avgResponseMs);     // 142
+console.log(analytics.topQueries);
+// [{ query: "villa limassol", count: 312 }, ...]
+console.log(analytics.noResultQueries);
+// [{ query: "castle", count: 5 }]
+```
+
+### Response
+
+```typescript
+interface AccountAnalytics {
+  period: string;
+  totalSearches: number;
+  avgResponseMs: number;
+  topQueries: Array<{
+    query: string;
+    count: number;
+  }>;
+  noResultQueries: Array<{
+    query: string;
+    count: number;
+  }>;
+  searchesByDay: Array<{
+    date: string;
+    count: number;
+  }>;
+}
+```
+
+<Tip>
+  Use `noResultQueries` to identify gaps in your listings. If users frequently search for something you don't have, consider expanding your inventory.
+</Tip>

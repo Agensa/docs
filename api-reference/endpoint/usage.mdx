@@ -1,0 +1,35 @@
+---
+title: "Usage"
+api: "GET /v1/account/usage"
+description: "Get current usage and quota information"
+---
+
+<ResponseField name="plan" type="string">Current plan: `free`, `starter`, `pro`, or `enterprise`.</ResponseField>
+<ResponseField name="searches" type="object">
+  `{ used: number, limit: number }` — searches consumed and plan limit.
+</ResponseField>
+<ResponseField name="documents" type="object">
+  `{ used: number, limit: number }` — documents indexed and plan limit.
+</ResponseField>
+<ResponseField name="billingPeriodEnds" type="string">ISO date when the current billing period ends.</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl https://api.agensa.com/v1/account/usage \
+  -H "Authorization: Bearer ak_live_xxxx"
+```
+```typescript SDK
+const usage = await agensa.account.usage();
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "plan": "starter",
+  "searches": { "used": 4521, "limit": 10000 },
+  "documents": { "used": 892, "limit": 1000 },
+  "billingPeriodEnds": "2026-04-01"
+}
+```
+</ResponseExample>

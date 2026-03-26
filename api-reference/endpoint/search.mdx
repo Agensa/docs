@@ -1,0 +1,111 @@
+---
+title: "Search"
+api: "POST /v1/search"
+description: "Search properties using natural language"
+---
+
+## Request Body
+
+<ParamField body="query" type="string" required>
+  Natural language search query.
+</ParamField>
+
+<ParamField body="filters" type="object">
+  Structured filters.
+  <Expandable title="properties">
+    <ParamField body="priceMin" type="number">Minimum price.</ParamField>
+    <ParamField body="priceMax" type="number">Maximum price.</ParamField>
+    <ParamField body="bedrooms" type="number">Bedroom count.</ParamField>
+    <ParamField body="bathrooms" type="number">Bathroom count.</ParamField>
+    <ParamField body="type" type="string">Property type.</ParamField>
+    <ParamField body="city" type="string">City name.</ParamField>
+    <ParamField body="area" type="string">Area or neighborhood.</ParamField>
+    <ParamField body="features" type="string[]">Required features.</ParamField>
+    <ParamField body="nearAmenities" type="string[]">Required nearby amenities.</ParamField>
+    <ParamField body="prEligible" type="boolean">PR-eligible filter.</ParamField>
+    <ParamField body="newBuild" type="boolean">New build filter.</ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="sort" type="string" default="relevance">
+  One of: `relevance`, `price_asc`, `price_desc`, `newest`.
+</ParamField>
+
+<ParamField body="page" type="number" default="1">
+  Page number.
+</ParamField>
+
+<ParamField body="hitsPerPage" type="number" default="20">
+  Results per page (max 50).
+</ParamField>
+
+<ParamField body="includeNearby" type="boolean" default="false">
+  Include POI data in results.
+</ParamField>
+
+## Response
+
+<ResponseField name="hits" type="array">
+  Array of matching property results, each with `id`, `title`, `price`, `_score`, `summary`, etc.
+</ResponseField>
+
+<ResponseField name="totalHits" type="number">
+  Total number of matching documents.
+</ResponseField>
+
+<ResponseField name="processingTimeMs" type="number">
+  Server-side processing time in milliseconds.
+</ResponseField>
+
+<ResponseField name="quality" type="string">
+  Overall result quality: `excellent`, `good`, `fair`, or `poor`.
+</ResponseField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://api.agensa.com/v1/search \
+  -H "Authorization: Bearer ak_live_xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "villa with pool near beach",
+    "filters": { "city": "Limassol", "priceMax": 500000 },
+    "hitsPerPage": 10
+  }'
+```
+```typescript SDK
+const { hits } = await agensa.search('villa with pool near beach', {
+  filters: { city: 'Limassol', priceMax: 500_000 },
+  hitsPerPage: 10,
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json
+{
+  "hits": [
+    {
+      "id": "agensa-uuid-xxx",
+      "externalId": "prop-123",
+      "title": "Seafront Villa with Infinity Pool",
+      "price": 450000,
+      "currency": "EUR",
+      "type": "villa",
+      "_score": 0.94,
+      "summary": "Luxury seafront villa with infinity pool...",
+      "location": {
+        "text": "Amathus, Limassol",
+        "city": "Limassol"
+      }
+    }
+  ],
+  "query": "villa with pool near beach",
+  "totalHits": 1,
+  "page": 1,
+  "hitsPerPage": 10,
+  "totalPages": 1,
+  "processingTimeMs": 87,
+  "quality": "excellent"
+}
+```
+</ResponseExample>

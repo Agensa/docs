@@ -1,0 +1,62 @@
+---
+title: "Authentication"
+description: "API keys, environments, and permissions"
+---
+
+## API Keys
+
+Every request to Agensa requires an API key. Pass it in the `Authorization` header:
+
+```
+Authorization: Bearer ak_live_xxxx
+```
+
+Or initialize the SDK with it:
+
+```typescript
+import Agensa from '@agensa/search';
+
+const agensa = new Agensa({ apiKey: 'ak_live_xxxx' });
+```
+
+## Environments
+
+Agensa provides two key environments:
+
+| Prefix | Environment | Billing | Data |
+|---|---|---|---|
+| `ak_live_*` | **Production** | Active | Real properties |
+| `ak_test_*` | **Sandbox** | None | Isolated test data |
+
+<Warning>
+  Never expose your live API key in client-side code. Use `ak_test_*` keys during development and restrict live keys to server-side usage.
+</Warning>
+
+## Permissions
+
+API keys can be scoped with specific permissions:
+
+| Permission | Allows |
+|---|---|
+| `search` | `agensa.search()` |
+| `ingest` | `agensa.documents.index()`, `.update()`, `.delete()`, `.bulkIndex()` |
+| `manage` | `agensa.account.usage()`, `.analytics()` |
+
+A key can have multiple permissions. The default key generated from the dashboard includes all permissions.
+
+## Rate Limits
+
+Rate limits are applied per API key and depend on your plan:
+
+| Plan | Requests/minute |
+|---|---|
+| Free | 60 |
+| Starter | 300 |
+| Pro | 1,000 |
+| Enterprise | Custom |
+
+When rate-limited, the API returns a `429` status with a `Retry-After` header. The SDK automatically retries with exponential backoff.
+
+## Domain Restrictions
+
+For client-side usage, you can restrict API keys to specific domains in your dashboard. Requests from unlisted origins will receive a `403 domain_not_allowed` error.

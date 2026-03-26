@@ -1,33 +1,94 @@
 ---
-title: 'Introduction'
-description: 'Example section for showcasing API endpoints'
+title: "API Reference"
+description: "Agensa REST API overview"
 ---
 
-<Note>
-  If you're not looking to build API reference documentation, you can delete
-  this section by removing the api-reference folder.
-</Note>
+## Base URL
 
-## Welcome
-
-There are two ways to build API documentation: [OpenAPI](https://mintlify.com/docs/api-playground/openapi/setup) and [MDX components](https://mintlify.com/docs/api-playground/mdx/configuration). For the starter kit, we are using the following OpenAPI specification.
-
-<Card
-  title="Plant Store Endpoints"
-  icon="leaf"
-  href="https://github.com/mintlify/starter/blob/main/api-reference/openapi.json"
->
-  View the OpenAPI specification file
-</Card>
+```
+https://api.agensa.com/v1
+```
 
 ## Authentication
 
-All API endpoints are authenticated using Bearer tokens and picked up from the specification file.
+All requests require an API key in the `Authorization` header:
 
-```json
-"security": [
-  {
-    "bearerAuth": []
-  }
-]
 ```
+Authorization: Bearer ak_live_xxxx
+```
+
+## Content Type
+
+All request and response bodies use JSON:
+
+```
+Content-Type: application/json
+```
+
+## Response Format
+
+All responses follow a consistent structure:
+
+<CodeGroup>
+```json Success
+{
+  "data": { ... },
+  "meta": {
+    "requestId": "req_abc123",
+    "processingTimeMs": 87
+  }
+}
+```
+
+```json Error
+{
+  "error": {
+    "status": 422,
+    "code": "validation_error",
+    "message": "Invalid request body",
+    "details": [
+      { "field": "price", "message": "Must be a positive number" }
+    ]
+  },
+  "meta": {
+    "requestId": "req_abc123"
+  }
+}
+```
+</CodeGroup>
+
+## Rate Limits
+
+Rate limit information is included in response headers:
+
+| Header | Description |
+|---|---|
+| `X-RateLimit-Limit` | Maximum requests per minute |
+| `X-RateLimit-Remaining` | Remaining requests in current window |
+| `X-RateLimit-Reset` | Unix timestamp when the window resets |
+| `Retry-After` | Seconds to wait (only on `429` responses) |
+
+## Endpoints
+
+### Search
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/v1/search` | [Search properties](/api-reference/endpoint/search) |
+
+### Documents
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/v1/documents` | [Index a document](/api-reference/endpoint/index-document) |
+| `PATCH` | `/v1/documents/:id` | [Update a document](/api-reference/endpoint/update-document) |
+| `DELETE` | `/v1/documents/:id` | [Delete a document](/api-reference/endpoint/delete-document) |
+| `POST` | `/v1/documents/bulk` | [Bulk index](/api-reference/endpoint/bulk-index) |
+| `GET` | `/v1/documents/:id/status` | [Get indexing status](/api-reference/endpoint/get-status) |
+
+### Account
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/v1/account/usage` | [Get usage and quotas](/api-reference/endpoint/usage) |
+| `GET` | `/v1/account/analytics` | [Get search analytics](/api-reference/endpoint/analytics) |

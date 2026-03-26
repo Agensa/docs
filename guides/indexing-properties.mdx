@@ -1,0 +1,129 @@
+---
+title: "Indexing Properties"
+description: "How to push, update, and manage your property listings"
+---
+
+## Overview
+
+When you index a property, Agensa processes it through an asynchronous AI pipeline:
+
+<Steps>
+  <Step title="Summarization">
+    An AI model generates a semantic-rich summary of your property, extracting lifestyle concepts like "family-friendly", "luxury retreat", or "urban convenience" from the raw listing data.
+  </Step>
+  <Step title="POI Enrichment">
+    If coordinates are provided, Agensa queries Mapbox for nearby points of interest — schools, groceries, restaurants, parks, hospitals, beaches, pharmacies, and public transport — and embeds this data into the summary.
+  </Step>
+  <Step title="Vector Embedding">
+    The enriched summary is converted into a 1536-dimensional vector embedding, enabling semantic search. This is what allows queries like *"quiet neighborhood near schools"* to match the right properties.
+  </Step>
+</Steps>
+
+## Single Document
+
+```typescript
+const task = await agensa.documents.index({
+  id: 'villa-001',
+  title: 'Seafront Villa with Pool',
+  price: 650_000,
+  type: 'villa',
+  bedrooms: 4,
+  bathrooms: 3,
+  features: ['pool', 'sea view', 'garden', 'parking'],
+  description: 'Stunning 4-bedroom villa with direct beach access...',
+  location: {
+    text: 'Amathus, Limassol',
+    city: 'Limassol',
+    area: 'Amathus',
+    coordinates: { lat: 34.69, lng: 33.13 },
+  },
+});
+```
+
+<Tip>
+  **Always provide coordinates** when possible. Without coordinates, POI enrichment is skipped and queries like "near schools" won't match this property.
+</Tip>
+
+## Bulk Indexing
+
+For initial data loads, use `bulkIndex` to push up to 100 properties per call:
+
+```typescript
+const properties = await fetchFromYourDatabase();
+
+// Chunk into batches of 100
+for (let i = 0; i < properties.length; i += 100) {
+  const batch = properties.slice(i, i + 100);
+  
+  const result = await agensa.documents.bulkIndex(
+    batch.map(p => ({
+      id: p.id,
+      title: p.title,
+      price: p.price,
+      type: p.propertyType,
+      bedrooms: p.bedrooms,
+      location: {
+        text: p.address,
+        city: p.city,
+        coordinates: { lat: p.lat, lng: p.lng },
+      },
+      features: p.features,
+    }))
+  );
+
+  console.log(`Batch ${Math.floor(i/100) + 1}: ${result.indexed} indexed, ${result.failed} failed`);
+}
+```
+
+## Upserts
+
+If you index a document with an `id` that already exists, it is **updated and re-indexed**. No need to delete first.
+
+```typescript
+// First index
+await agensa.documents.index({
+  id: 'prop-123',
+  title: 'Villa',
+  price: 500_000,
+  type: 'villa',
+  location: { text: 'Limassol' },
+});
+
+// Price drops — just index again with same id
+await agensa.documents.index({
+  id: 'prop-123',
+  title: 'Villa',
+  price: 450_000, // Updated
+  type: 'villa',
+  location: { text: 'Limassol' },
+});
+```
+
+## Monitoring the Pipeline
+
+### Polling
+
+```typescript
+async function waitForIndexing(id: string): Promise<void> {
+  while (true) {
+    const { status } = await agensa.documents.getStatus(id);
+    
+    if (status === 'indexed') return;
+    if (status === 'failed') throw new Error(`Indexing failed for ${id}`);
+    
+    await new Promise(r => setTimeout(r, 2000));
+  }
+}
+```
+
+### Webhooks (Recommended)
+
+For production, use [webhooks](/guides/webhooks) instead of polling. You'll receive a `document.indexed` event when a document becomes searchable.
+
+## Deleting Documents
+
+```typescript
+await agensa.documents.delete('prop-123');
+```
+
+Deletion is immediate — the document is removed from search results instantly.

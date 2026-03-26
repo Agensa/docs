@@ -1,97 +1,58 @@
 ---
 title: "Introduction"
-description: "Welcome to the new home for your documentation"
+description: "AI-powered property search for any real estate website"
 ---
 
-## Setting up
+## What is Agensa?
 
-Get your documentation site up and running in minutes.
+Agensa is a **Search-as-a-Service platform** built for real estate. Push your property listings via API, and get instant AI-powered semantic search — your users can search in natural language like *"cozy villa with pool near the beach"* and get relevant results in under 200ms.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get searching in 5 minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="SDK Reference" icon="code" href="/sdk/client">
+    Full TypeScript SDK documentation
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Guides" icon="book" href="/guides/indexing-properties">
+    Step-by-step integration walkthroughs
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="terminal" href="/api-reference/introduction">
+    REST API endpoints
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How It Works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Push Your Listings">
+    Send your properties to Agensa via the SDK or REST API. Each property is automatically processed through our AI pipeline.
+  </Step>
+  <Step title="AI Indexing Pipeline">
+    Each property goes through: **Semantic Summarization** → **POI Enrichment** (nearby schools, shops, etc.) → **Vector Embedding** — all asynchronously.
+  </Step>
+  <Step title="Search">
+    Your users search in natural language. Agensa combines vector similarity with structured filters to return relevant results in under 200ms.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Why Agensa?
 
-## Need inspiration?
+| | Traditional Search | Agensa |
+|---|---|---|
+| **Query** | Keyword matching | Natural language understanding |
+| **"cozy family home near schools"** | ❌ No results | ✅ Ranked by semantic relevance |
+| **POI awareness** | Manual tagging | Auto-enriched from Mapbox |
+| **Latency** | Varies | < 200ms |
+| **Cost per search** | — | ~$0.00002 |
+| **Setup time** | Weeks | Minutes |
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Plans
+
+| | Free | Starter | Pro | Enterprise |
+|---|---|---|---|---|
+| **Price** | $0/mo | $49/mo | $199/mo | Custom |
+| **Documents** | 100 | 1,000 | 10,000 | Unlimited |
+| **Searches/mo** | 1,000 | 10,000 | 100,000 | Unlimited |
+| **POI Enrichment** | ❌ | ✅ | ✅ | ✅ |
+| **Widget** | ✅ | ✅ | ✅ | ✅ |

@@ -1,0 +1,88 @@
+---
+title: "Client"
+description: "Initialize and configure the Agensa SDK"
+---
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm install @agensa/search
+```
+```bash yarn
+yarn add @agensa/search
+```
+```bash bun
+bun add @agensa/search
+```
+</CodeGroup>
+
+## Initialization
+
+```typescript
+import Agensa from '@agensa/search';
+
+const agensa = new Agensa({
+  apiKey: 'ak_live_xxxx',
+});
+```
+
+## Configuration Options
+
+<ParamField body="apiKey" type="string" required>
+  Your Agensa API key. Starts with `ak_live_` for production or `ak_test_` for sandbox.
+</ParamField>
+
+<ParamField body="baseUrl" type="string" default="https://api.agensa.com">
+  Custom API base URL. Override for self-hosted or staging environments.
+</ParamField>
+
+<ParamField body="timeout" type="number" default="10000">
+  Request timeout in milliseconds.
+</ParamField>
+
+<ParamField body="maxRetries" type="number" default="2">
+  Number of automatic retries on `5xx` errors and rate limits. Uses exponential backoff.
+</ParamField>
+
+## Full Example
+
+```typescript
+const agensa = new Agensa({
+  apiKey: process.env.AGENSA_API_KEY!,
+  baseUrl: 'https://api.agensa.com',
+  timeout: 15_000,
+  maxRetries: 3,
+});
+```
+
+## Browser Usage
+
+For client-side usage, use the CDN bundle:
+
+```html
+<script src="https://cdn.agensa.com/search.min.js"></script>
+<script>
+  const agensa = new Agensa.Client({ apiKey: 'ak_live_xxxx' });
+</script>
+```
+
+<Warning>
+  Only use **search-only** API keys in client-side code. Never expose keys with `ingest` or `manage` permissions in the browser.
+</Warning>
+
+## TypeScript
+
+The SDK is fully typed. Import types directly:
+
+```typescript
+import type {
+  AgensaConfig,
+  SearchOptions,
+  SearchResponse,
+  Hit,
+  DocumentInput,
+  DocumentStatus,
+  AccountUsage,
+} from '@agensa/search';
+```
