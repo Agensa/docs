@@ -1,131 +1,153 @@
 ---
-title: "Embeddable Widget"
-description: "Drop-in search UI for any website — no frontend code required"
+title: 'Embeddable Search Widget'
+description: 'Drop a complete, themed, autocomplete search experience into any website in 2 minutes using our Vanilla Web Component.'
+icon: 'window'
 ---
 
-## Overview
+The Agensa Search Widget is a lightweight, zero-dependency **Web Component** (`<agensa-search>`). It allows you to add a beautiful, fully-functional combobox search interface to any website (WordPress, Webflow, React, Vue, or static HTML) just by dropping in a script tag.
 
-The Agensa widget is a Web Component that you can embed on any website. It provides a search bar with instant results, customizable via CSS variables.
+## Why use the Widget?
 
-## Quick Setup
+- **Zero Dependencies**: Built with Vanilla TypeScript and the Native Shadow DOM. Weighs under 10kB. No React or heavy libraries required.
+- **Isolated Styling**: The Shadow DOM ensures that your website's CSS won't break the search bar, and the search bar's CSS won't break your website.
+- **Highly Customizable**: Easily theme the widget to match your brand using standard CSS Variables.
+- **Event-Driven**: Emits standard DOM `CustomEvent` payloads when a user interacts with results.
 
-Add one script tag to your website:
+---
+
+## 1. Installation
+
+You can install the widget via NPM if you use a bundler, or load it instantly via a CDN script tag.
+
+<Tabs>
+  <Tab title="CDN (HTML)">
+    Drop this into your `index.html` or website `<body>`:
+    ```html
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@agensa/widget@1.0.0/dist/agensa-widget.es.js"></script>
+    ```
+  </Tab>
+  <Tab title="NPM">
+    ```bash
+    npm install @agensa/widget
+    ```
+    Then import it once in your main entry file (like `main.ts` or `_app.tsx`):
+    ```typescript
+    import '@agensa/widget';
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## 2. Adding to your UI
+
+Once the script is loaded, you can use the `<agensa-search>` HTML tag anywhere in your application. It acts just like a standard `<div>` or `<input>`.
 
 ```html
-<script
-  src="https://cdn.agensa.com/widget.js"
-  data-api-key="ak_live_xxxx"
-  data-theme="light"
-></script>
-```
-
-That's it — a search bar with results appears on your page.
-
-## Web Component
-
-For more control, use the `<agensa-search>` element directly:
-
-```html
-<agensa-search
-  api-key="ak_live_xxxx"
-  theme="dark"
-  placeholder="Search properties..."
-  locale="en"
-  hits-per-page="12"
+<agensa-search 
+  api-key="ak_live_your_key_here" 
+  base-url="https://api.agensa.io/v1"
 ></agensa-search>
 ```
 
 ### Attributes
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `api-key` | string | — | **Required.** Your API key |
-| `theme` | string | `light` | `light` or `dark` |
-| `placeholder` | string | `Search...` | Input placeholder text |
-| `locale` | string | `en` | Locale for labels |
-| `hits-per-page` | number | `20` | Results per search |
+| Attribute | Required | Description |
+|---|---|---|
+| `api-key` | **Yes** | Your Agensa Search Key. Do not use your Admin API Key here. |
+| `base-url` | No | Overrides the default API boundary (useful for proxying). |
+| `theme` | No | Forces dark or light mode. Options: `light`, `dark`, `auto` (default). |
 
-## Theming
+---
 
-Customize the widget's appearance with CSS variables:
+## 3. Customizing the Design (CSS)
+
+The Widget is highly customizable using CSS Variables. Because the component uses the Shadow DOM, you can safely inject your exact brand colors by targeting the element in your main CSS file.
 
 ```css
 agensa-search {
-  --agensa-primary: #6366f1;
-  --agensa-bg: #0f172a;
-  --agensa-bg-secondary: #1e293b;
-  --agensa-text: #f8fafc;
-  --agensa-text-secondary: #94a3b8;
-  --agensa-border: #334155;
-  --agensa-radius: 12px;
-  --agensa-font: 'Inter', sans-serif;
-  --agensa-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  /* Brand colors */
+  --agensa-primary: #8b5cf6; /* Switch to purple theme */
+  --agensa-bg: #ffffff;
+  --agensa-text: #111827;
+  
+  /* Typography */
+  --agensa-font: 'Inter', system-ui, sans-serif;
+  
+  /* Corners & Effects */
+  --agensa-radius: 8px;
+  --agensa-border: #e2e8f0;
+  --agensa-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
 }
 ```
 
-### Available CSS Variables
+If you specify `theme="dark"` on the HTML element, the widget will automatically flip the native variables to a sleek dark mode appearance.
 
-| Variable | Default (Light) | Description |
-|---|---|---|
-| `--agensa-primary` | `#6366f1` | Primary accent color |
-| `--agensa-bg` | `#ffffff` | Background color |
-| `--agensa-bg-secondary` | `#f8fafc` | Secondary/card background |
-| `--agensa-text` | `#0f172a` | Primary text color |
-| `--agensa-text-secondary` | `#64748b` | Secondary text color |
-| `--agensa-border` | `#e2e8f0` | Border color |
-| `--agensa-radius` | `8px` | Border radius |
-| `--agensa-font` | `system-ui` | Font family |
-| `--agensa-shadow` | `0 1px 3px...` | Card shadow |
+---
 
-## Events
+## 4. Handling Clicks (Events)
 
-Listen for user interactions:
+When a user searches for something and clicks on a hit in the dropdown, the widget emits an `agensa:select` event. 
 
-### `agensa:select`
-
-Fired when a user clicks a result:
+You should attach an event listener to the widget to handle this click (e.g., routing the user to the property page).
 
 ```javascript
-document.querySelector('agensa-search')
-  .addEventListener('agensa:select', (e) => {
-    const { id, title, price } = e.detail;
-    window.location.href = `/property/${id}`;
-  });
+const widget = document.querySelector('agensa-search');
+
+widget.addEventListener('agensa:select', (event) => {
+  const hit = event.detail.hit;
+  
+  console.log('User selected:', hit.title);
+  
+  // Navigate the user to the item
+  // window.location.href = `/properties/${hit.id}`;
+});
 ```
 
-### `agensa:search`
+### Available Events
 
-Fired when a search is executed:
+- `agensa:search` — Fired right after a search API request is made. Detail contains `{ query, response }`.
+- `agensa:select` — Fired when a user clicks a result in the UI. Detail contains `{ hit }`.
 
-```javascript
-document.querySelector('agensa-search')
-  .addEventListener('agensa:search', (e) => {
-    console.log(`User searched: "${e.detail.query}"`);
-    console.log(`Results: ${e.detail.totalHits}`);
-  });
+---
+
+## Integrating with Nuxt.js (Vue)
+
+If your frontend is built on Nuxt.js or Vue, accessing Web Components requires a slight config tweak and specific event handling grammar.
+
+**1. Register the Custom Element in `nuxt.config.ts`:**
+```typescript
+export default defineNuxtConfig({
+  vue: {
+    compilerOptions: {
+      isCustomElement: (tag) => tag === 'agensa-search'
+    }
+  }
+})
 ```
 
-## Nuxt.js Integration
-
+**2. Use it in a Vue Component:**
 ```vue
 <template>
-  <agensa-search
-    :api-key="config.public.agensaApiKey"
-    theme="dark"
-    placeholder="Search properties..."
-    @agensa:select="onSelect"
-  />
+  <div class="search-wrapper">
+    <!-- Use @ to listen to CustomEvents in Vue -->
+    <agensa-search 
+      api-key="ak_live_your_key_here"
+      @agensa:select="handleSelect"
+    ></agensa-search>
+  </div>
 </template>
 
 <script setup>
-const config = useRuntimeConfig();
+import '@agensa/widget';
+import { useRouter } from 'vue-router';
 
-function onSelect(e) {
-  navigateTo(`/property/${e.detail.id}`);
+const router = useRouter();
+
+function handleSelect(event) {
+  // event.detail contains the specific hit that was clicked
+  const hit = event.detail.hit;
+  router.push(`/properties/${hit.id}`);
 }
 </script>
 ```
-
-<Info>
-  The widget uses Shadow DOM for style isolation — it won't conflict with your website's existing CSS.
-</Info>
